@@ -8,4 +8,4 @@ Dieses Protokoll gibt es auf Deutsch (`CHANGELOG.md`) und Englisch (`CHANGELOG.e
 
 ## 15. Dezember 2026
 
-- Erste Fassung: Eine Liste von BICs einfügen oder als Datei laden und prüfen – Format und Eintrag im BIC-Verzeichnis, eine Tabellenzeile je BIC, sortierbar, mit Filter und CSV-Download.
+- Erste Fassung: Eine Liste von BICs einfügen oder als Datei laden und prüfen – Format und Eintrag im BIC-Verzeichnis, eine Tabellenzeile je BIC, sortierbar, mit Filter und CSV-Download. ([#1](https://github.com/alexanderwendel8/bic-pruefung-/pull/1))

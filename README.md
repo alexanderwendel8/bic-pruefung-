@@ -2,7 +2,7 @@
 
 Deutsch · [English](README.en.md)
 
-Prüft eine Liste von BICs auf einmal, als statische Seite für GitHub Pages. Das Ergebnis ist eine Tabelle mit einer Zeile je BIC.
+Prüft eine Liste von BICs auf einmal, als statische Seite für GitHub Pages: <https://bic-pruefung.wendel.co.at/> Das Ergebnis ist eine Tabelle mit einer Zeile je BIC.
 
 - [Weboberfläche](index.html) – BICs einfügen (eine je Zeile, oder getrennt durch Komma, Semikolon oder Leerzeichen) oder eine Text- bzw. CSV-Datei laden
 - Je BIC: Format nach ISO 9362 (8 oder 11 Zeichen, Ländercode), dann Abfrage im [BIC-Verzeichnis](https://github.com/alexanderwendel8/bic-verzeichnis) über dessen API `/api/v1/bic/{bic}.json`
@@ -16,6 +16,6 @@ Prüft eine Liste von BICs auf einmal, als statische Seite für GitHub Pages. Da
 Lokal starten: `python3 -m http.server`, dann <http://localhost:8000>.
 Tests: `node --test web/*.test.mjs`.
 
-GitHub Pages: unter Settings → Pages „Deploy from a branch“ wählen, Branch `main`, Ordner `/ (root)`.
+GitHub Pages: unter Settings → Pages „Deploy from a branch“ wählen, Branch `main`, Ordner `/ (root)`. Die eigene Domain steht in der Datei `CNAME`.
 
 Diese README gibt es auf Deutsch (`README.md`) und Englisch (`README.en.md`). Beide werden immer gemeinsam geändert; bei Abweichungen gilt die deutsche Fassung. Dasselbe gilt für das Änderungsprotokoll (`CHANGELOG.md`, `CHANGELOG.en.md`). Die Prüfung `.github/workflows/pruefen.yml` schlägt im Pull Request fehl, wenn nur eine der beiden Fassungen geändert wurde oder ihr Aufbau abweicht.

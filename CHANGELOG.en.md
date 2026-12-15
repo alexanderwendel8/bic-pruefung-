@@ -2,10 +2,11 @@
 
 # Changelog
 
-All changes to the BIC check, by date, newest first.
+All changes to the [BIC check](https://bic-pruefung.wendel.co.at/), by date, newest first.
 
 This changelog exists in German (`CHANGELOG.md`) and English (`CHANGELOG.en.md`). Both are always changed together; if they differ, the German version applies.
 
 ## 15 December 2026
 
+- The page runs under its own domain `bic-pruefung.wendel.co.at`. ([#2](https://github.com/alexanderwendel8/bic-pruefung-/pull/2))
 - First version: paste a list of BICs or load it as a file and check it – format and entry in the BIC directory, one table row per BIC, sortable, with filter and CSV download. ([#1](https://github.com/alexanderwendel8/bic-pruefung-/pull/1))

@@ -251,6 +251,17 @@ export function hinweistext(z) {
   return [...teile, ...z.hinweise].filter(Boolean).join("; ");
 }
 
+/** Zeilen als Liste von Feldern, Kopfzeile zuerst. */
+const reihen = (zeilen) => [SPALTEN.map(([titel]) => titel), ...zeilen.map((z, i) => SPALTEN.map(([, wert]) => wert(z, i + 1)))];
+
+/** Text zum Einfügen in Excel: Tabulatoren, Zeilenende LF. `fuss` sind Zeilen für Quellenangaben. */
+export function tsv(zeilen, fuss = []) {
+  const feld = (wert) => String(wert ?? "").replace(/[\t\r\n]+/g, " ");
+  const text = reihen(zeilen).map((r) => r.map(feld).join("\t"));
+  if (fuss.length) text.push("", ...fuss.map(feld));
+  return `${text.join("\n")}\n`;
+}
+
 /** CSV für Excel: Semikolon, UTF-8 mit BOM, Zeilenende CRLF. `fuss` sind Zeilen für Quellenangaben. */
 export function csv(zeilen, fuss = []) {
   const feld = (wert) => {
@@ -259,8 +270,7 @@ export function csv(zeilen, fuss = []) {
     const sicher = /^[=+\-@]/.test(s) ? `'${s}` : s;
     return /[";\r\n]/.test(sicher) ? `"${sicher.replace(/"/g, '""')}"` : sicher;
   };
-  const reihen = [SPALTEN.map(([titel]) => titel), ...zeilen.map((z, i) => SPALTEN.map(([, wert]) => wert(z, i + 1)))];
-  const text = reihen.map((r) => r.map(feld).join(";"));
+  const text = reihen(zeilen).map((r) => r.map(feld).join(";"));
   if (fuss.length) text.push("", ...fuss.map(feld));
   return `﻿${text.join("\r\n")}\r\n`;
 }

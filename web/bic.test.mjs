@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  BASIS, SEITE, allePruefen, bankleitzahlen, bicverzeichnis, csv, erster, formatPruefen, hinweistext, zerlegen,
+  BASIS, SEITE, allePruefen, bankleitzahlen, bicverzeichnis, csv, erster, tsv, formatPruefen, hinweistext, zerlegen,
 } from "./bic.js";
 
 const antwort = (status, daten) => ({ status, ok: status >= 200 && status < 300, json: async () => daten });
@@ -161,4 +161,15 @@ test("Treffer: aktive aus dem Land des BIC zuerst, andere Länder mit Ländercod
   assert.equal(erster(z).bankleitzahl, "50070010");
   assert.equal(bankleitzahlen(z), "50070010, 50070050, CH 89022, 50070099");
   assert.equal(bankleitzahlen(z, 2), "50070010, 50070050 und 2 weitere");
+});
+
+test("tsv: Tabulatoren zum Einfügen in Excel, Quellen am Ende", async () => {
+  const { verzeichnis } = falscheApi();
+  const zeilen = await allePruefen(verzeichnis, ["GIBAATWW", "A\tB"]);
+  const text = tsv(zeilen, ["Quelle: OeNB"]);
+  const reihen = text.split("\n");
+  assert.equal(reihen[0], "Nr.\tEingabe\tBIC\tErgebnis\tLand\tBank\tBankleitzahl\tOrt\tHinweis");
+  assert.equal(reihen[1], "1\tGIBAATWW\tGIBAATWW\tgültig\tAT\tErste Bank der oesterreichischen Sparkassen AG\t20111\t1100 Wien\t");
+  assert.equal(reihen[2].split("\t").length, 9);
+  assert.ok(text.endsWith("\n\nQuelle: OeNB\n"));
 });

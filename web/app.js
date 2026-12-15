@@ -1,5 +1,5 @@
 import {
-  ARTEN, HOECHSTZAHL, SEITE, SPALTEN, allePruefen, bankleitzahlen, bicverzeichnis, csv, erster, hinweistext, ort, zerlegen,
+  ARTEN, HOECHSTZAHL, SEITE, SPALTEN, allePruefen, bankleitzahlen, bicverzeichnis, csv, erster, hinweistext, ort, tsv, zerlegen,
 } from "./bic.js";
 import { ladeMitWiederholung } from "./wiederholen.js";
 
@@ -59,18 +59,50 @@ function zelleBank(z) {
   if (!t) return "";
   const link = `${SEITE}/#land=${encodeURIComponent(t.land)}&q=${encodeURIComponent(t.bankleitzahl)}`;
   const latein = t.name_englisch && t.name_englisch !== t.name ? ` <span class="leise">(${esc(t.name_englisch)})</span>` : "";
-  return `<a href="${esc(link)}" title="Im BIC-Verzeichnis ansehen">${esc(t.name)}</a>${latein}`;
+  // Name als Text (markierbar), der Link zum Verzeichnis daneben
+  return `${esc(t.name)}${latein} <a class="verweis" href="${esc(link)}" title="Im BIC-Verzeichnis ansehen"
+    aria-label="${esc(t.name)} im BIC-Verzeichnis ansehen">${SYMBOL_LINK}</a>`;
+}
+
+const SYMBOL_LINK = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2L7 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SYMBOL_KOPIEREN = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 3.5V3a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+const SYMBOL_OK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+// BIC mit einem Klick ganz markierbar (user-select: all) und mit Knopf zum Kopieren
+function zelleBic(z) {
+  if (!z.bic) return "–";
+  return `<span class="wert">${esc(z.bic)}</span><button type="button" class="kopieren" data-kopieren="${esc(z.bic)}"
+    title="BIC kopieren" aria-label="BIC ${esc(z.bic)} kopieren">${SYMBOL_KOPIEREN}</button>`;
+}
+
+async function kopieren(text, knopf) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    // ohne Clipboard-API (z. B. ältere Browser): über eine unsichtbare Textfläche
+    const feld = Object.assign(document.createElement("textarea"), { value: text });
+    feld.style.cssText = "position:fixed;opacity:0";
+    document.body.append(feld);
+    feld.select();
+    document.execCommand("copy");
+    feld.remove();
+  }
+  if (!knopf) return;
+  const vorher = knopf.innerHTML;
+  knopf.innerHTML = knopf.classList.contains("kopieren") ? SYMBOL_OK : "Kopiert";
+  knopf.dataset.kopiert = "";
+  setTimeout(() => { knopf.innerHTML = vorher; delete knopf.dataset.kopiert; }, 1200);
 }
 
 function zeileHtml(z, nummer) {
   if (!z) {
-    return `<tr data-stufe="laeuft"><td class="zahl">${nummer}</td><td colspan="${SPALTEN.length - 2}" class="leise">wird geprüft …</td></tr>`;
+    return `<tr data-nr="${nummer}" data-stufe="laeuft"><td class="zahl">${nummer}</td><td colspan="${SPALTEN.length - 2}" class="leise">wird geprüft …</td></tr>`;
   }
   const art = ARTEN[z.art];
   const eingabe = z.eingabe.trim() !== z.bic ? `<span class="eingabe-roh">Eingabe: ${esc(z.eingabe)}</span>` : "";
-  return `<tr data-stufe="${art.stufe}">
+  return `<tr data-nr="${nummer}" data-stufe="${art.stufe}">
     <td class="zahl">${nummer}</td>
-    <td class="mono">${esc(z.bic) || "–"}${eingabe}</td>
+    <td class="mono bic">${zelleBic(z)}${eingabe}</td>
     <td><span class="marke" data-stufe="${art.stufe}">${esc(art.text)}</span></td>
     <td class="land">${z.land ? `${flagge(z.land)}<span title="${esc(landName(z.land))}">${esc(z.land)}</span>` : ""}</td>
     <td>${zelleBank(z)}</td>
@@ -113,7 +145,7 @@ function zusammenfassungZeigen() {
   const offen = gesamt - fertig.length;
   $("#zusammenfassung").innerHTML =
     `${gesamt} ${gesamt === 1 ? "BIC" : "BICs"}${offen ? `, ${offen} in Prüfung …` : ""} ${teile.join(" ")}`;
-  $("#csv").disabled = offen > 0 || gesamt === 0;
+  $("#csv").disabled = $("#tabelle-kopieren").disabled = offen > 0 || gesamt === 0;
 }
 
 /* ---------- Quellenangaben ---------- */
@@ -176,25 +208,45 @@ async function pruefen(text) {
   tabelleZeigen();
   zusammenfassungZeigen();
 
+  // Neue Ergebnisse ersetzen nur ihre eigene Zeile; so bleibt eine Markierung in anderen Zeilen
+  // erhalten. Nur bei Sortierung oder Filter wird die ganze Tabelle neu gezeichnet.
+  const neu = new Set();
   let geplant = false;
   const neuZeichnen = () => {
     if (geplant) return;
     geplant = true;
-    requestAnimationFrame(() => { geplant = false; if (lauf === stand.lauf) { tabelleZeigen(); zusammenfassungZeigen(); } });
+    requestAnimationFrame(() => {
+      geplant = false;
+      if (lauf !== stand.lauf) return;
+      if (grundansicht()) {
+        for (const i of neu) $(`#zeilen tr[data-nr="${i + 1}"]`)?.replaceWith(zeileAusHtml(zeileHtml(stand.zeilen[i], i + 1)));
+      } else tabelleZeigen();
+      neu.clear();
+      zusammenfassungZeigen();
+    });
   };
   await allePruefen(verzeichnis, liste, (i, zeile) => {
     if (lauf !== stand.lauf) return; // inzwischen neu gestartet
     stand.zeilen[i] = zeile;
+    neu.add(i);
     neuZeichnen();
   });
   if (lauf !== stand.lauf) return;
-  tabelleZeigen();
+  await new Promise((weiter) => requestAnimationFrame(weiter)); // letzte Zeilen sind gezeichnet
   zusammenfassungZeigen();
   if (zuviel) {
     $("#zusammenfassung").insertAdjacentHTML("beforeend",
       ` <span class="marke" data-stufe="unklar">nur die ersten ${HOECHSTZAHL} von ${eingaben.length} geprüft</span>`);
   }
   await quelleZeigen();
+}
+
+const grundansicht = () => stand.sortierung.spalte === 0 && stand.sortierung.auf && !$("#nur-probleme").checked;
+
+function zeileAusHtml(html) {
+  const vorlage = document.createElement("template");
+  vorlage.innerHTML = `<table><tbody>${html}</tbody></table>`;
+  return vorlage.content.querySelector("tr");
 }
 
 function csvHerunterladen() {
@@ -234,6 +286,11 @@ function init() {
   });
   $("#nur-probleme").addEventListener("change", tabelleZeigen);
   $("#csv").addEventListener("click", csvHerunterladen);
+  $("#tabelle-kopieren").addEventListener("click", (e) => kopieren(tsv(stand.zeilen, quellenText()), e.currentTarget));
+  $("#zeilen").addEventListener("click", (e) => {
+    const knopf = e.target.closest("button[data-kopieren]");
+    if (knopf) kopieren(knopf.dataset.kopieren, knopf);
+  });
   $("#kopfzeile").addEventListener("click", (e) => {
     const knopf = e.target.closest("button[data-spalte]");
     if (!knopf) return;

@@ -6,7 +6,7 @@ Prüft eine Liste von BICs auf einmal, als statische Seite für GitHub Pages: <h
 
 - [Weboberfläche](index.html) – BICs einfügen (eine je Zeile, oder getrennt durch Komma, Semikolon oder Leerzeichen) oder eine Text- bzw. CSV-Datei laden
 - Je BIC: Format nach ISO 9362 (8 oder 11 Zeichen, Ländercode), dann Abfrage im [BIC-Verzeichnis](https://github.com/alexanderwendel8/bic-verzeichnis) über dessen API `/api/v1/bic/{bic}.json`
-- Spalten: Nr., BIC, Ergebnis, Land, Bank, Bankleitzahl, Ort, Hinweis; sortierbar, Filter „Nur Auffällige“, Download als CSV (für Excel)
+- Spalten: Nr., BIC, Ergebnis, Land, Bank, Bankleitzahl, Ort, Hinweis; sortierbar, Filter „Nur Auffällige“, „Tabelle kopieren“ und Download als CSV (für Excel); BIC mit einem Klick markieren oder kopieren
 - Ergebnisse: `gültig`, `nicht mehr aktiv`, `nicht gefunden`, `nur Format geprüft` (Land ohne Verzeichnis), `Format ungültig`
 - Vorbelegen über die Adresse: `#bics=GIBAATWW,DEUTDEFF`
 - [Änderungsprotokoll](CHANGELOG.md) nach Datum

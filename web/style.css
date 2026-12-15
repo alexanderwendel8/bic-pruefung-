@@ -77,6 +77,18 @@ td.blz { white-space: normal; min-width: 7rem; }
 td.hinweis { color: var(--leise); min-width: 14rem; }
 td a { color: inherit; text-decoration-color: var(--rand); text-underline-offset: 2px; }
 td a:hover { text-decoration-color: currentColor; }
+/* BIC: ein Klick markiert ihn ganz; Knopf zum Kopieren erscheint bei Zeigen oder Fokus, auf Touch-Geräten immer */
+.wert { -webkit-user-select: all; user-select: all; cursor: text; }
+.kopieren {
+  display: inline-grid; place-items: center; vertical-align: -3px; margin-left: .3rem; padding: .15rem; border: 0;
+  background: none; color: var(--leise); border-radius: .3rem; opacity: 0;
+}
+tr:hover .kopieren, .kopieren:focus-visible, .kopieren[data-kopiert] { opacity: 1; }
+.kopieren:hover { color: var(--text); background: var(--rand); }
+.kopieren[data-kopiert] { color: var(--ok); }
+@media (hover: none) { .kopieren { opacity: 1; } }
+.verweis { color: var(--leise); display: inline-block; vertical-align: -1px; padding: 0 .15rem; }
+.verweis:hover { color: var(--akzent); }
 .eingabe-roh { display: block; font-size: .75rem; color: var(--leise); white-space: normal; overflow-wrap: anywhere; }
 .leise { color: var(--leise); }
 .leer { text-align: center; color: var(--leise); padding: 1.2rem; }

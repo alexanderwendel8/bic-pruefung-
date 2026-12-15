@@ -8,5 +8,6 @@ This changelog exists in German (`CHANGELOG.md`) and English (`CHANGELOG.en.md`)
 
 ## 15 December 2026
 
+- Results are easier to select and copy: one click selects the whole BIC, with a copy button next to it; the bank name can be selected (link to the BIC directory as an icon next to it); “Tabelle kopieren” (copy table) for Excel; a selection is kept while the check is still running. ([#2](https://github.com/alexanderwendel8/bic-pruefung-/pull/2))
 - The page runs under its own domain `bic-pruefung.wendel.co.at`. ([#2](https://github.com/alexanderwendel8/bic-pruefung-/pull/2))
 - First version: paste a list of BICs or load it as a file and check it – format and entry in the BIC directory, one table row per BIC, sortable, with filter and CSV download. ([#1](https://github.com/alexanderwendel8/bic-pruefung-/pull/1))

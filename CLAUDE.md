@@ -2,6 +2,8 @@
 
 Statische Seite für GitHub Pages (Wurzelverzeichnis, ohne Build), die eine Liste von BICs prüft: eine Tabellenzeile je BIC.
 
+- Adresse: `https://bic-pruefung.wendel.co.at/` (Datei `CNAME`, nicht löschen oder ändern). Überall diese Adresse verwenden, nie `alexanderwendel8.github.io`.
+
 - `index.html`, `web/app.js`, `web/style.css` – Oberfläche. Aufbau und Aussehen wie IBAN-Prüfung und BIC-Verzeichnis (1100px breit, Kopfband, Fußzeile „Quellen und rechtliche Hinweise“). Das Menü kommt von `https://iban-pruefung.wendel.co.at/web/menue.js` (dort gepflegt, hier nicht ändern).
 - `web/bic.js` – Prüflogik ohne DOM: `zerlegen`, `formatPruefen` (ISO 9362, Ländercode nach ISO 3166), `bicverzeichnis(holen)` mit `pruefen`, `allePruefen` (höchstens 6 Abfragen gleichzeitig), `csv`. API: `https://bic-verzeichnis.wendel.co.at/api/v1/bic/{BIC11}.json` (404 = unbekannt), Länder aus `/api/v1/index.json`.
 - `AMTLICH` in `web/bic.js`: Länder, deren BICs aus der amtlichen Liste kommen; nur dort ist ein unbekannter BIC ein Fehler, sonst „unklar“. Neue Länder erst nach Lektüre der README von `bic-verzeichnis` eintragen.

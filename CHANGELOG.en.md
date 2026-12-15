@@ -1,0 +1,11 @@
+[Deutsch](CHANGELOG.md) · **English**
+
+# Changelog
+
+All changes to the BIC check, by date, newest first.
+
+This changelog exists in German (`CHANGELOG.md`) and English (`CHANGELOG.en.md`). Both are always changed together; if they differ, the German version applies.
+
+## 15 December 2026
+
+- First version: paste a list of BICs or load it as a file and check it – format and entry in the BIC directory, one table row per BIC, sortable, with filter and CSV download. ([#1](https://github.com/alexanderwendel8/bic-pruefung-/pull/1))

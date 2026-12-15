@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BIC-Prüfung</title>
+  <meta name="description" content="Prüft eine Liste von BICs: Format und Eintrag im BIC-Verzeichnis, mit einer Zeile je BIC">
+  <link rel="icon" href="web/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="web/style.css">
+  <!-- gemeinsames Menü mit IBAN-Prüfung und BIC-Verzeichnis; Inhalt und Aussehen pflegt iban-pruefung (web/menue.js) -->
+  <script src="https://iban-pruefung.wendel.co.at/web/menue.js" data-aktiv="bic-pruefung" defer></script>
+</head>
+<body>
+  <header class="seitenkopf">
+    <div class="innen">
+      <h1><img class="zeichen" src="web/favicon.svg" width="28" height="28" alt="">BIC-Prüfung</h1>
+      <p class="unterzeile">Prüft eine Liste von BICs: Format und Eintrag im BIC-Verzeichnis, eine Zeile je BIC</p>
+    </div>
+  </header>
+  <main>
+    <form id="formular" class="eingabe">
+      <label for="bics">BICs</label>
+      <textarea id="bics" rows="8" spellcheck="false" autocomplete="off" autocapitalize="characters"
+                placeholder="Ein BIC je Zeile, oder getrennt durch Komma, Semikolon oder Leerzeichen&#10;GIBAATWWXXX&#10;DEUTDEFF&#10;BKAUATWW"
+                aria-describedby="eingabe-info"></textarea>
+      <p id="eingabe-info" class="eingabe-info">Auch aus Excel einfügen oder eine Text- bzw. CSV-Datei laden. Höchstens <span id="hoechstzahl">1000</span> BICs.</p>
+      <div class="knoepfe">
+        <button type="submit" class="haupt">Prüfen</button>
+        <label class="knopf" for="datei">Datei laden …</label>
+        <input id="datei" type="file" accept=".txt,.csv,text/plain,text/csv" hidden>
+        <button type="button" id="beispiel">Beispiel</button>
+        <button type="button" id="leeren">Leeren</button>
+      </div>
+    </form>
+
+    <section id="ergebnis" class="ergebnis" hidden aria-labelledby="ergebnis-titel">
+      <div class="ergebnis-kopf">
+        <h2 id="ergebnis-titel">Ergebnis</h2>
+        <p id="zusammenfassung" class="zusammenfassung" role="status" aria-live="polite"></p>
+        <div class="werkzeuge">
+          <label class="schalter"><input id="nur-probleme" type="checkbox"> Nur Auffällige</label>
+          <button type="button" id="csv" disabled>CSV herunterladen</button>
+        </div>
+      </div>
+      <div class="tabelle-rahmen">
+        <table id="tabelle">
+          <thead><tr id="kopfzeile"></tr></thead>
+          <tbody id="zeilen"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <details class="erklaerungen">
+      <summary>Erklärungen</summary>
+      <p>Jeder BIC wird zuerst formal geprüft (8 oder 11 Zeichen, Ländercode an Stelle 5–6) und dann im
+        <a href="https://bic-verzeichnis.wendel.co.at/">BIC-Verzeichnis</a> nachgeschlagen. Dafür wird nur der BIC
+        übertragen. Verzeichnisse gibt es für: <span id="banklaender">Länderliste nicht geladen</span>.</p>
+      <ul>
+        <li><strong>gültig</strong> – der BIC steht im Verzeichnis und gehört zu mindestens einer aktiven Bankleitzahl.
+          Gehört er zu mehreren, stehen alle in der Spalte „Bankleitzahl“.</li>
+        <li><strong>nicht mehr aktiv</strong> – der BIC gehört nur zu Bankleitzahlen, die aus der amtlichen Liste entfernt
+          wurden (z. B. nach einer Fusion).</li>
+        <li><strong>nicht gefunden</strong> – rot in Ländern, deren BICs aus der amtlichen Liste der Nationalbank oder des
+          Clearings kommen; gelb in Ländern, deren Verzeichnis lückenhaft ist (BICs aus der GLEIF-Zuordnung oder abgeleitet).</li>
+        <li><strong>nur Format geprüft</strong> – für dieses Land gibt es kein Verzeichnis.</li>
+        <li><strong>Format ungültig</strong> – Länge, Zeichen oder Ländercode stimmen nicht.</li>
+      </ul>
+      <p>Ein BIC mit 8 Zeichen steht für den Hauptsitz (wie mit <code>XXX</code> am Ende). Die Prüfung sagt nichts darüber,
+        ob ein Konto existiert oder ob die Bank eine Zahlung annimmt.</p>
+    </details>
+  </main>
+  <footer class="fuss">
+    <section class="rechtliches" aria-labelledby="rechtliches-titel">
+      <div class="innen">
+        <h2 id="rechtliches-titel">Quellen und rechtliche Hinweise</h2>
+        <div class="rechtliches-raster">
+          <div class="block">
+            <h3>Quelle der angezeigten Daten</h3>
+            <p class="herkunft">Bankdaten: <a href="https://bic-verzeichnis.wendel.co.at/">BIC-Verzeichnis</a>.</p>
+            <div id="quelle" class="herkunft" hidden></div>
+          </div>
+          <div class="block">
+            <h3>Verwendung und Haftung</h3>
+            <p>Alle Angaben stammen aus den genannten Quellen und werden ohne Gewähr weitergegeben. Die Bankdaten kommen aus dem
+              <a href="https://bic-verzeichnis.wendel.co.at/">BIC-Verzeichnis</a> – Wortlaut und
+              Bedingungen je Quelle in dessen
+              <a href="https://github.com/alexanderwendel8/bic-verzeichnis#quellen-und-lizenzen">README</a>.
+              Die Prüfung läuft in deinem Browser; übertragen wird nur der BIC.</p>
+          </div>
+          <div class="block block-breit">
+            <h2>Alle Quellen</h2>
+            <ul id="quellen" class="quellenliste">
+              <li id="quelle-flaggen">Flaggen: <a href="https://github.com/lipis/flag-icons">flag-icons</a> · <a href="https://github.com/lipis/flag-icons/blob/main/LICENSE">MIT-Lizenz</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="innen fuss-links">
+      Ein Projekt von <strong>Alexander Wendel</strong>
+      · <a href="https://github.com/alexanderwendel8/bic-pruefung-#readme">README</a>
+      · <a href="https://github.com/alexanderwendel8/bic-pruefung-/blob/main/CHANGELOG.md">Changelog</a>
+    </div>
+  </footer>
+  <script type="module" src="web/app.js"></script>
+</body>
+</html>
